@@ -129,9 +129,17 @@
     ['que', 'active', 'holding', 'cleared'].forEach(status => {
       const col = document.querySelector(`.column-body[data-status="${status}"]`);
       col.innerHTML = '';
+      const sortByDueDate = status === 'que' || status === 'active';
       const items = filtered
         .filter(t => t.status === status)
-        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+        .sort((a, b) => {
+          if (sortByDueDate && a.scheduledDate !== b.scheduledDate) {
+            if (!a.scheduledDate) return 1;
+            if (!b.scheduledDate) return -1;
+            return a.scheduledDate < b.scheduledDate ? -1 : 1;
+          }
+          return (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+        });
 
       if (status === 'cleared' && !State.clearedExpanded && items.length > CLEARED_PREVIEW_COUNT) {
         items.slice(0, CLEARED_PREVIEW_COUNT).forEach(t => col.appendChild(createStripCard(t)));
